@@ -1,0 +1,4 @@
+google-adk
+google-genai
+toolbox-core
+a2a-sdk[http-server]

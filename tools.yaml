@@ -1,0 +1,97 @@
+sources:
+  odoo-source:
+    kind: http
+    baseUrl: http://web:8069
+
+tools:
+  odoo-auth:
+    kind: http
+    source: odoo-source
+    method: POST
+    path: /jsonrpc
+    description: Authenticate with Odoo to retrieve the User ID (UID).
+    headers:
+      Content-Type: application/json
+    bodyParams:
+      - name: database
+        description: The name of the Odoo database
+        type: string
+      - name: username
+        description: The login email or username
+        type: string
+      - name: password
+        description: The user password or API key
+        type: string
+    requestBody: |
+      {
+        "jsonrpc": "2.0",
+        "method": "call",
+        "params": {
+          "service": "common",
+          "method": "authenticate",
+          "args": [
+            "{{.database}}",
+            "{{.username}}",
+            "{{.password}}",
+            {}
+          ]
+        },
+        "id": 1
+      }
+
+  odoo-search:
+    kind: http
+    source: odoo-source
+    method: POST
+    path: /jsonrpc
+    description: Search for records in Odoo and read specific fields.
+    headers:
+      Content-Type: application/json
+    bodyParams:
+      - name: database
+        description: The Odoo database name
+        type: string
+      - name: uid
+        description: The User ID (integer) obtained from the auth tool
+        type: integer
+      - name: password
+        description: The user password or API key
+        type: string
+      - name: model
+        description: The technical name of the model (e.g., res.partner)
+        type: string
+      - name: domain
+        description: The search domain as a JSON string (e.g. "[['is_company', '=', true]]")
+        type: string
+      - name: fields
+        description: List of fields to retrieve
+        type: array
+        items:
+          name: field_name
+          description: The name of the field
+          type: string
+      - name: limit
+        description: Maximum number of records to return
+        type: integer
+    requestBody: |
+      {
+        "jsonrpc": "2.0",
+        "method": "call",
+        "params": {
+          "service": "object",
+          "method": "execute_kw",
+          "args": [
+            "{{.database}}",
+            {{.uid}},
+            "{{.password}}",
+            "{{.model}}",
+            "search_read",
+            [ {{.domain}} ], 
+            {
+              "fields": {{json .fields}},
+              "limit": {{.limit}}
+            }
+          ]
+        },
+        "id": 2
+      }
